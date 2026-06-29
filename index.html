@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Match & Playing 11 Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- html2canvas library added to convert HTML elements into images -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>🏏 Cricket Match Hub</h1>
+        <p>Schedule matches, drag to shuffle lineups, and track your history</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab('builder-tab')">🛠️ Squad Builder</button>
+        <button class="tab-btn" onclick="switchTab('history-tab')">📜 Match History</button>
+    </div>
+
+    <!-- Tab 1: Builder View -->
+    <main id="builder-tab" class="container tab-content active">
+        <!-- Left Column: Match Scheduler & Controls -->
+        <div class="sidebar-column">
+            <!-- Section 1: Match Scheduler -->
+            <section class="card">
+                <h2>📅 Match Scheduler</h2>
+                <form id="match-form">
+                    <div class="form-group">
+                        <label for="opponent">Opponent Team:</label>
+                        <input type="text" id="opponent" placeholder="e.g., Titans XI" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="match-date">Match Date & Time:</label>
+                        <input type="datetime-local" id="match-date" required>
+                    </div>
+                    <button type="submit" class="btn">Set Match Details</button>
+                </form>
+            </section>
+
+            <!-- Section 2: Squad Controls & Backup -->
+            <section class="card">
+                <h2>⚙️ Squad Controls</h2>
+                <p class="instruction">Add players sequentially. Leave name blank for a TBD slot.</p>
+                
+                <input type="hidden" id="edit-index" value="-1">
+                
+                <div class="squad-input">
+                    <div class="form-group">
+                        <label for="squad-player">Player Name:</label>
+                        <input type="text" id="squad-player" placeholder="Player Name (or leave blank)">
+                    </div>
+                    <div class="form-group">
+                        <label for="player-role">Role:</label>
+                        <select id="player-role">
+                            <option value="Batsman">Batsman</option>
+                            <option value="Wicket-Keeper Batsman">Wicket-Keeper Batsman</option>
+                            <option value="Wicket-Keeper">Wicket-Keeper</option>
+                            <option value="All-Rounder">All-Rounder</option>
+                            <option value="Bowler">Bowler</option>
+                        </select>
+                    </div>
+                    <button type="button" id="add-btn" class="btn" onclick="savePlayer()">Add to 11</button>
+                </div>
+
+                <hr>
+
+                <h3>💾 Backup & Restore</h3>
+                <div class="backup-actions">
+                    <button class="btn btn-secondary" onclick="backupSquad()">Download</button>
+                    <label for="restore-file" class="btn btn-share" style="text-align:center; display:inline-block; cursor:pointer; margin:0;">Upload</label>
+                    <input type="file" id="restore-file" accept=".json" onchange="restoreSquad(event)" style="display:none;">
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Column: The Display Sheet -->
+        <section class="card sheet-card">
+            <!-- This exact area will be captured as your clean image -->
+            <div id="screenshot-area" class="team-sheet">
+                <div class="sheet-header">
+                    <h2>🏏 MATCH SQUAD SHEET</h2>
+                    <div id="match-details-display" class="match-details-bar hidden">
+                        <span id="view-opponent"></span> | <span id="view-date"></span>
+                    </div>
+                </div>
+                <p class="instruction drag-notice" data-html2canvas-ignore="true">💡 Click and drag any player row to shuffle the order!</p>
+                <ol id="playing-11-list" class="draggable-list"></ol>
+            </div>
+
+            <div class="team-actions">
+                <button class="btn btn-screenshot" onclick="takeSquadScreenshot()">📸 Take JPEG Screenshot</button>
+                <button class="btn btn-share" onclick="shareTeamText()">📋 Copy Text Summary</button>
+                <button class="btn btn-archive" onclick="archiveMatch()">📦 Save to History</button>
+                <button class="btn btn-danger" onclick="clearTeam()">Reset Team</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Tab 2: History View -->
+    <main id="history-tab" class="container tab-content">
+        <section class="card history-card-full">
+            <h2>📜 Match Logs & Saved Lineups</h2>
+            <p class="instruction">Click any match record card below to expand and view its full saved Playing 11.</p>
+            <div id="history-list-container">
+                <!-- Archived listings generate here -->
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
